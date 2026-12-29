@@ -1,5 +1,7 @@
-// Вставь URL и anon/public key проекта Supabase. Эти значения предназначены для клиентского приложения.
+// Публичные настройки Supabase для клиентского приложения.
+// Publishable key предназначен для использования на фронтенде.
+// Не добавляйте сюда service_role / secret key.
 window.QUIZ_CONFIG = {
-  url: "https://YOUR-PROJECT.supabase.co",
-  anonKey: "YOUR_SUPABASE_ANON_KEY"
+  url: "https://phokyfnckrzvzoomlmdt.supabase.co",
+  anonKey: "sb_publishable_raTnkeD-w9qXi8Lj2saVgA_bOkhaVDN"
 };
