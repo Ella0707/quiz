@@ -41,5 +41,13 @@ create policy "players public create" on public.players for insert to anon with 
 drop policy if exists "players public update" on public.players;
 create policy "players public update" on public.players for update to anon using (true) with check (true);
 
-alter publication supabase_realtime add table public.rooms;
-alter publication supabase_realtime add table public.players;
+do $
+begin
+  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='rooms') then
+    alter publication supabase_realtime add table public.rooms;
+  end if;
+  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='players') then
+    alter publication supabase_realtime add table public.players;
+  end if;
+end
+$;
