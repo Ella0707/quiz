@@ -193,7 +193,7 @@ let lastSelectedAudio=null;
 function hostPick(key,vars={}){
  const bank=window.MOROZICH_LINES?.[mode]||window.MOROZICH_LINES?.clean;
  const source=bank?.[key]||[];
- const available=source.map((s,i)=>({text:s.replace(/\\{(\\w+)\\}/g,(_,k)=>vars[k]||""),index:i,template:s}));
+ const available=source.map((s,i)=>({text:s.replace(/\{(\w+)\}/g,(_,k)=>vars[k]||""),index:i,template:s}));
  const fresh=available.filter(x=>!hostRecentLines.includes(x.text));
  const chosen=(fresh.length?fresh:available)[Math.floor(Math.random()*(fresh.length?fresh:available).length)];
  if(!chosen)return "";
