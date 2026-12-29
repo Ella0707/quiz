@@ -176,7 +176,7 @@ let lastAnnouncedHostEvent="",hostRecentLines=[];
 function pickHostLine(lines){const pool=lines.filter(x=>!hostRecentLines.includes(x));const line=(pool.length?pool:lines)[Math.floor(Math.random()*(pool.length?pool:lines).length)];hostRecentLines.push(line);if(hostRecentLines.length>14)hostRecentLines.shift();return line;}
 function buildHostReaction(revealed,qIndex,answered,winners){
  const right=winners.length,total=answered.length,name=winners[0]?.name||"",sorted=[...players].sort((a,b)=>b.score-a.score),leader=sorted[0],second=sorted[1];
- const key=(revealed?"reveal":"question")+":"+qIndex+":"+players.map(p=>p.id+":"+(p.score||0)+":"+(p.answer?.question??"-")+":"+(p.answer?.choice??"-")).sort().join("|");
+ const key=(revealed?"reveal":"question")+":"+qIndex;
  if(key===lastAnnouncedHostEvent)return null;lastAnnouncedHostEvent=key;
  if(!revealed)return pickHostLine(qIndex===0?["Ну что, поехали! Мозги на старт, мандарины на подзарядку!","Первый вопрос уже на подходе. Не волнуемся — борода у меня тоже не сразу выросла!","Команда, приготовились! Сейчас выясним, кто тут новогодняя энциклопедия."]:["Новый вопрос! Прошлые победы оставляем в истории, сейчас всё решится заново.","Внимание, следующий раунд! Даже мои олени притихли от любопытства.","Продолжаем баттл! Не расслабляемся — снежинки сами себя не считают."]);
  if(!total)return pickHostLine(["Ответы раскрыты! Похоже, все решили сохранить интригу до последнего.","Тишина в эфире! Даже снеговик пока не определился."]);
