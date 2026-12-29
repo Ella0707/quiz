@@ -166,13 +166,14 @@ let hostAudio=null,hostAudioUrl=null,hostRequestId=0;
 async function speakHost(text){
  if(!voiceEnabled||!text||text===lastHostLine)return;
  lastHostLine=text;const requestId=++hostRequestId;
+ const audioUrl=lastSelectedAudio;lastSelectedAudio=null;
  clearTimeout(hostSpeechTimer);
  hostSpeechTimer=setTimeout(async()=>{
   if(!voiceEnabled||requestId!==hostRequestId)return;
   try{
-   if(lastSelectedAudio){
+   if(audioUrl){
     if(hostAudio){hostAudio.pause();hostAudio.currentTime=0;}
-    hostAudio=new Audio(lastSelectedAudio);
+    hostAudio=new Audio(audioUrl);
     hostAudio.onplay=()=>{if(window.morozichScene)window.morozichScene.talking=true;document.querySelector(".host-art")?.classList.add("speaking")};
     hostAudio.onended=()=>{if(window.morozichScene)window.morozichScene.talking=false;document.querySelector(".host-art")?.classList.remove("speaking")};
     await hostAudio.play();return;
