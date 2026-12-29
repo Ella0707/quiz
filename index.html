@@ -198,7 +198,7 @@ async function loadPlayers(){if(!supa||!room)return;let {data,error}=await supa.
 let lastAnnouncedHostEvent="",hostRecentLines=[],previousLeaderId=null,previousLeaderScore=0;
 function pickHostLine(lines){const pool=lines.filter(x=>!hostRecentLines.includes(x));const line=(pool.length?pool:lines)[Math.floor(Math.random()*(pool.length?pool:lines).length)];hostRecentLines.push(line);if(hostRecentLines.length>14)hostRecentLines.shift();return line;}
 function hostPool(key){const bank=window.MOROZICH_LINES?.[mode]||window.MOROZICH_LINES?.clean;return bank?.[key]||[];}
-function hostPick(key,vars={}){const lines=hostPool(key).map(s=>s.replace(/\\{(\\w+)\\}/g,(_,k)=>vars[k]||""));return pickHostLine(lines);}
+function hostPick(key,vars={}){const lines=hostPool(key).map(s=>s.replace(/\{(\w+)\}/g,(_,k)=>vars[k]||""));return pickHostLine(lines);}
 function buildHostReaction(revealed,qIndex,answered,winners){
  const right=winners.length,total=answered.length;
  const key=(revealed?"reveal":"question")+":"+qIndex;
