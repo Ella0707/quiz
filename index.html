@@ -162,7 +162,7 @@ function flushHostSpeech(){
  u.onend=u.onerror=()=>{if(window.morozichScene)window.morozichScene.talking=false;document.querySelector(".host-art")?.classList.remove("speaking");if(queuedHostLine)flushHostSpeech()};
  synth.speak(u);
 }
-let hostAudio=null,hostAudioUrl=null,hostRequestId=0;
+let hostAudio=null,hostAudioUrl=null,hostRequestId=0,lastSelectedAudio=null;
 async function speakHost(text){
  if(!voiceEnabled||!text||text===lastHostLine)return;
  lastHostLine=text;const requestId=++hostRequestId;
@@ -170,25 +170,16 @@ async function speakHost(text){
  hostSpeechTimer=setTimeout(async()=>{
   if(!voiceEnabled||requestId!==hostRequestId)return;
   try{
-   if(!supa)throw new Error("Supabase client unavailable");
-   const {data,error}=await supa.functions.invoke("morozich",{body:{line:text}});
-   if(error)throw error;
-   if(!data?.audioBase64)throw new Error(data?.error||"Audio is unavailable");
-   const raw=atob(data.audioBase64),bytes=new Uint8Array(raw.length);
-   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
-   const blob=new Blob([bytes],{type:data.mimeType||"audio/mpeg"});
-   if(hostAudioUrl)URL.revokeObjectURL(hostAudioUrl);
-   hostAudioUrl=URL.createObjectURL(blob);
-   if(hostAudio){hostAudio.pause();hostAudio.currentTime=0;}
-   hostAudio=new Audio(hostAudioUrl);
-   hostAudio.onplay=()=>{if(window.morozichScene)window.morozichScene.talking=true;document.querySelector(".host-art")?.classList.add("speaking")};
-   hostAudio.onended=()=>{if(window.morozichScene)window.morozichScene.talking=false;document.querySelector(".host-art")?.classList.remove("speaking")};
-   await hostAudio.play();
-  }catch(err){
-   console.warn("Morozich TTS unavailable; using device voice",err);
+   if(lastSelectedAudio){
+    if(hostAudio){hostAudio.pause();hostAudio.currentTime=0;}
+    hostAudio=new Audio(lastSelectedAudio);
+    hostAudio.onplay=()=>{if(window.morozichScene)window.morozichScene.talking=true;document.querySelector(".host-art")?.classList.add("speaking")};
+    hostAudio.onended=()=>{if(window.morozichScene)window.morozichScene.talking=false;document.querySelector(".host-art")?.classList.remove("speaking")};
+    await hostAudio.play();return;
+   }
    queuedHostLine=text;flushHostSpeech();
-  }
- },180);
+  }catch(err){console.warn("Recorded phrase unavailable; using device voice",err);queuedHostLine=text;flushHostSpeech();}
+ },120);
 }
 if("speechSynthesis" in window){window.speechSynthesis.onvoiceschanged=()=>{hostVoice=chooseHostVoice()};hostVoice=chooseHostVoice();}
 function setHostMood(mood,line){const art=document.querySelector(".host-art");if(art){art.className="host-art mood-"+mood;if(window.morozichScene?.talking)art.classList.add("speaking");}const speech=$("hostSpeech");if(speech&&line){speech.textContent=line;speakHost(line);}if(window.morozichScene){window.morozichScene.mood=mood;}}
@@ -198,7 +189,18 @@ async function loadPlayers(){if(!supa||!room)return;let {data,error}=await supa.
 let lastAnnouncedHostEvent="",hostRecentLines=[],previousLeaderId=null,previousLeaderScore=0;
 function pickHostLine(lines){const pool=lines.filter(x=>!hostRecentLines.includes(x));const line=(pool.length?pool:lines)[Math.floor(Math.random()*(pool.length?pool:lines).length)];hostRecentLines.push(line);if(hostRecentLines.length>14)hostRecentLines.shift();return line;}
 function hostPool(key){const bank=window.MOROZICH_LINES?.[mode]||window.MOROZICH_LINES?.clean;return bank?.[key]||[];}
-function hostPick(key,vars={}){const lines=hostPool(key).map(s=>s.replace(/\{(\w+)\}/g,(_,k)=>vars[k]||""));return pickHostLine(lines);}
+let lastSelectedAudio=null;
+function hostPick(key,vars={}){
+ const bank=window.MOROZICH_LINES?.[mode]||window.MOROZICH_LINES?.clean;
+ const source=bank?.[key]||[];
+ const available=source.map((s,i)=>({text:s.replace(/\\{(\\w+)\\}/g,(_,k)=>vars[k]||""),index:i,template:s}));
+ const fresh=available.filter(x=>!hostRecentLines.includes(x.text));
+ const chosen=(fresh.length?fresh:available)[Math.floor(Math.random()*(fresh.length?fresh:available).length)];
+ if(!chosen)return "";
+ hostRecentLines.push(chosen.text);if(hostRecentLines.length>14)hostRecentLines.shift();
+ lastSelectedAudio=chosen.template.includes("{name}")?null:"./audio/"+mode+"/"+key+"-"+(chosen.index+1)+".mp3";
+ return chosen.text;
+}
 function buildHostReaction(revealed,qIndex,answered,winners){
  const right=winners.length,total=answered.length;
  const key=(revealed?"reveal":"question")+":"+qIndex;
