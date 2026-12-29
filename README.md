@@ -14,7 +14,7 @@
 2. В разделе Build and deployment выбери **GitHub Actions**.
 3. Workflow из `.github/workflows/pages.yml` опубликует сайт после push в `main`.
 
-Ссылка будет: https://ellа0707.github.io/quiz/ (проверь точный URL в Settings → Pages).
+Ссылка будет: https://ella0707.github.io/quiz/ (проверь точный URL в Settings → Pages).
 
 ## Подключение Supabase (обязательно для игры на разных устройствах)
 1. Создай бесплатный проект на https://supabase.com/.
