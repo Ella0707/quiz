@@ -162,7 +162,7 @@ function flushHostSpeech(){
  u.onend=u.onerror=()=>{if(window.morozichScene)window.morozichScene.talking=false;document.querySelector(".host-art")?.classList.remove("speaking");if(queuedHostLine)flushHostSpeech()};
  synth.speak(u);
 }
-let hostAudio=null,hostAudioUrl=null,hostRequestId=0,lastSelectedAudio=null;
+let hostAudio=null,hostAudioUrl=null,hostRequestId=0;
 async function speakHost(text){
  if(!voiceEnabled||!text||text===lastHostLine)return;
  lastHostLine=text;const requestId=++hostRequestId;
@@ -198,7 +198,7 @@ function hostPick(key,vars={}){
  const chosen=(fresh.length?fresh:available)[Math.floor(Math.random()*(fresh.length?fresh:available).length)];
  if(!chosen)return "";
  hostRecentLines.push(chosen.text);if(hostRecentLines.length>14)hostRecentLines.shift();
- lastSelectedAudio=chosen.template.includes("{name}")?null:"./audio/"+mode+"/"+key+"-"+(chosen.index+1)+".mp3";
+ lastSelectedAudio=(!chosen.template.includes("{name}")&&mode==="clean")?"./audio/"+key+"-"+(chosen.index+1)+".mp3":null;
  return chosen.text;
 }
 function buildHostReaction(revealed,qIndex,answered,winners){
