@@ -38,41 +38,58 @@ serve(async (req) => {
     if (!apiKey) throw new Error("OPENAI_API_KEY is not configured");
 
     const body = await req.json();
-    const event = typeof body.event === "string" ? body.event.slice(0, 80) : "game_update";
-    const context = body.context && typeof body.context === "object" ? body.context : {};
-    const safeContext = JSON.stringify(context).slice(0, 6000);
-
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "gpt-4.1-mini",
-        temperature: 0.9,
-        max_tokens: 110,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          { role: "user", content: `Событие: ${event}\nКонтекст игры (JSON): ${safeContext}\nПридумай уместную реплику Дед Морозыча.` },
-        ],
-      }),
-    });
-
-    const data = await response.json();
-    if (!response.ok) {
-      return new Response(JSON.stringify({ error: data?.error?.message || "OpenAI request failed" }), {
-        status: 502,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+    let line = typeof body.line === "string" ? body.line.trim().slice(0, 500) : "";
+    if (!line) {
+      const event = typeof body.event === "string" ? body.event.slice(0, 80) : "game_update";
+      const context = body.context && typeof body.context === "object" ? body.context : {};
+      const safeContext = JSON.stringify(context).slice(0, 6000);
+      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "gpt-4.1-mini",
+          temperature: 0.9,
+          max_tokens: 110,
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content: `Событие: ${event}\\nКонтекст игры (JSON): ${safeContext}\\nПридумай уместную реплику Дед Морозыча.` },
+          ],
+        }),
       });
+      const data = await response.json();
+      if (!response.ok) {
+        return new Response(JSON.stringify({ error: data?.error?.message || "OpenAI request failed" }), {
+          status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      line = data?.choices?.[0]?.message?.content?.trim()?.slice(0, 500) || "";
     }
-
-    const line = data?.choices?.[0]?.message?.content?.trim();
     if (!line) throw new Error("AI returned an empty line");
 
-    return new Response(JSON.stringify({ line: line.slice(0, 500) }), {
-      status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    // Generate a natural Russian voice. The API key remains server-side.
+    const speechResponse = await fetch("https://api.openai.com/v1/audio/speech", {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "gpt-4o-mini-tts",
+        voice: "onyx",
+        input: line,
+        instructions: "Speak Russian as a warm, charismatic, mature male host of a lively New Year party. Use a deep, friendly, confident baritone, natural conversational rhythm, expressive intonation, clear pronunciation, and a slight smile in the voice. Do not sound robotic or overly theatrical.",
+        response_format: "mp3",
+      }),
+    });
+    if (!speechResponse.ok) {
+      const errorText = await speechResponse.text();
+      return new Response(JSON.stringify({ error: "Speech generation failed: " + errorText.slice(0, 300), line }), {
+        status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const audioBytes = new Uint8Array(await speechResponse.arrayBuffer());
+    let binary = "";
+    for (let i = 0; i < audioBytes.length; i++) binary += String.fromCharCode(audioBytes[i]);
+    const audioBase64 = btoa(binary);
+    return new Response(JSON.stringify({ line, audioBase64, mimeType: "audio/mpeg" }), {
+      status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
     return new Response(JSON.stringify({ error: error instanceof Error ? error.message : "Unexpected error" }), {
