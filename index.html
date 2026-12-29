@@ -26,6 +26,28 @@
 @keyframes sparkle{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.host-art,.host-art:before,.host-art:after{animation:none!important}}
 
+
+/* Эмоции и речь SVG-маскота */
+.morozich{overflow:visible;transform-origin:50% 88%;transition:filter .25s ease}
+.host-art.mood-wait .morozich{animation:hostIdle 3.2s ease-in-out infinite}
+.host-art.mood-thinking .morozich{animation:hostThinking 1.8s ease-in-out infinite}
+.host-art.mood-cheer .morozich,.host-art.mood-finish .morozich{animation:hostCelebrate .72s ease-in-out infinite}
+.host-art.mood-wait #brows{transform-origin:110px 90px;animation:browWelcome 3s ease-in-out infinite}
+.host-art.mood-thinking #brows{transform-origin:110px 90px;transform:translateY(5px) scaleY(.88)}
+.host-art.mood-thinking #eyes{transform:translateY(2px)}
+.host-art.mood-cheer #mouth,.host-art.mood-finish #mouth{transform-origin:110px 160px;transform:scale(1.15,1.22)}
+.host-art.speaking #mouth{transform-origin:110px 160px;animation:mouthTalk .22s ease-in-out infinite alternate}
+.host-art.speaking #brows{animation:browTalk .7s ease-in-out infinite alternate}
+.host-art.mood-cheer #gloves,.host-art.mood-finish #gloves{animation:gloveBounce .7s ease-in-out infinite alternate;transform-origin:110px 260px}
+@keyframes hostIdle{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+@keyframes hostThinking{0%,100%{transform:rotate(0) translateY(0)}35%{transform:rotate(-2deg) translateY(-4px)}70%{transform:rotate(1deg) translateY(1px)}}
+@keyframes hostCelebrate{0%,100%{transform:translateY(0) rotate(0) scale(1)}30%{transform:translateY(-9px) rotate(-2deg) scale(1.035)}65%{transform:translateY(0) rotate(2deg) scale(1)}}
+@keyframes mouthTalk{from{transform:scaleY(.75)}to{transform:scaleY(1.45)}}
+@keyframes browTalk{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+@keyframes browWelcome{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes gloveBounce{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.morozich,.host-art #brows,.host-art #gloves,.host-art #mouth{animation:none!important;transition:none!important}}
+
 @media(max-width:760px){.main-grid{grid-template-columns:1fr}.host-card{min-height:0}.host-art{width:130px;min-width:115px}.host-art:before{font-size:90px}.join-layout{grid-template-columns:1fr}.qr-side{order:-1}.qrbox{width:145px;height:145px}.answers{grid-template-columns:1fr}.wrap{padding:18px 14px 35px}.top{margin-bottom:20px}.card{padding:19px}}
 </style></head>
 <body><div class="wrap">
@@ -57,8 +79,8 @@
  <!-- ears -->
  <ellipse cx="49" cy="119" rx="12" ry="18" fill="#e9a58b"/><ellipse cx="171" cy="119" rx="12" ry="18" fill="#e9a58b"/>
  <!-- brows and eyes -->
- <path d="M69 91 Q83 79 98 91 M122 91 Q139 78 153 91" fill="none" stroke="#fff8ed" stroke-width="9" stroke-linecap="round"/>
- <ellipse cx="84" cy="105" rx="7" ry="10" fill="#fff"/><ellipse cx="138" cy="105" rx="7" ry="10" fill="#fff"/>
+ <path id="brows" d="M69 91 Q83 79 98 91 M122 91 Q139 78 153 91" fill="none" stroke="#fff8ed" stroke-width="9" stroke-linecap="round"/>
+ <g id="eyes"><ellipse cx="84" cy="105" rx="7" ry="10" fill="#fff"/><ellipse cx="138" cy="105" rx="7" ry="10" fill="#fff"/></g>
  <circle cx="86" cy="106" r="4.5" fill="#252036"/><circle cx="140" cy="106" r="4.5" fill="#252036"/>
  <!-- red glasses -->
  <g fill="none" stroke="#b71935" stroke-width="6"><rect x="62" y="91" width="48" height="31" rx="12"/><rect x="116" y="91" width="48" height="31" rx="12"/><path d="M110 101 Q113 96 116 101"/></g>
@@ -69,14 +91,14 @@
  <path d="M54 144 Q42 164 58 194 Q70 222 110 243 Q151 222 164 194 Q178 164 166 144 Q151 168 132 174 Q111 185 88 174 Q69 167 54 144Z" fill="#fffdf7" stroke="#e6e1dc" stroke-width="3"/>
  <path d="M72 179 Q85 195 99 188 M148 179 Q135 195 121 188 M89 211 Q109 225 130 211 M78 194 Q88 207 98 201 M142 194 Q132 207 122 201 M105 222 Q111 230 117 222" fill="none" stroke="#e3dfd9" stroke-width="4" stroke-linecap="round"/><g fill="url(#fur)"><circle cx="61" cy="170" r="9"/><circle cx="72" cy="184" r="8"/><circle cx="88" cy="195" r="8"/><circle cx="159" cy="170" r="9"/><circle cx="148" cy="184" r="8"/><circle cx="132" cy="195" r="8"/></g>
  <!-- smile -->
- <path d="M94 150 Q110 166 127 150 Q122 173 110 174 Q98 171 94 150Z" fill="#742c3d"/><path d="M100 153 Q110 157 121 153" fill="none" stroke="#fff7ed" stroke-width="4" stroke-linecap="round"/>
+ <path id="mouth" d="M94 150 Q110 166 127 150 Q122 173 110 174 Q98 171 94 150Z" fill="#742c3d"/><path d="M100 153 Q110 157 121 153" fill="none" stroke="#fff7ed" stroke-width="4" stroke-linecap="round"/>
  <!-- hat -->
  <path d="M49 75 Q55 15 116 13 Q160 15 174 74 Q145 57 112 59 Q78 57 49 75Z" fill="url(#coat)" stroke="#9e1938" stroke-width="3"/>
  <path d="M48 72 Q108 54 174 72 L177 89 Q111 75 45 90Z" fill="#fffaf0" stroke="#e9e3dc" stroke-width="3"/>
  <circle cx="159" cy="27" r="17" fill="#fffaf0" stroke="#e9e3dc" stroke-width="3"/>
  <path d="M89 25 L96 37 110 31 121 39 135 28" fill="none" stroke="#ffdc72" stroke-width="4" stroke-linecap="round"/><path d="M111 24 v19 M102 33 h18 M105 27 l12 12 M117 27 l-12 12" stroke="#ffe8a0" stroke-width="2" stroke-linecap="round"/>
  <!-- gloves -->
- <circle cx="19" cy="260" r="15" fill="#b92343"/><circle cx="201" cy="260" r="15" fill="#b92343"/>
+ <g id="gloves"><circle cx="19" cy="260" r="15" fill="#b92343"/><circle cx="201" cy="260" r="15" fill="#b92343"/></g>
  <path d="M13 253 L25 265 M195 253 L207 265" stroke="#ffcf70" stroke-width="3"/><g transform="translate(30 198) rotate(-17)"><rect x="-5" y="12" width="10" height="49" rx="4" fill="#302b43" stroke="#d4a44b" stroke-width="2"/><rect x="-13" y="-8" width="26" height="28" rx="8" fill="#493b72" stroke="#e4bb63" stroke-width="2"/><ellipse cx="0" cy="-8" rx="13" ry="5" fill="#252235" stroke="#c8c2bd" stroke-width="2"/><path d="M0 -3 v15 M-7 5 h14 M-5 0 l10 10 M5 0 l-10 10" stroke="#fff" stroke-width="1.7"/></g>
 </g></svg></div><div class="host-copy"><div class="eyebrow">ваш ведущий</div><h2>Дед Морозыч</h2><p>Я задам вопросы, посчитаю очки и прокомментирую ваши успехи. <strong>Слабых мест не обещаю щадить!</strong></p><div id="hostSpeech" class="host-speech">Ну что, начинаем? Я уже разогрел бороду!</div><div class="voice-controls"><button id="voiceToggle" class="voice-btn">🔊 Включить голос</button><span class="tiny" id="voiceStatus">Голос браузера · русский</span></div></div></div>
 <div class="card"><h2 style="margin:0 0 14px;font-family:Unbounded;font-size:17px">Настройки шоу</h2><div class="setting"><label>Режим ведущего</label><div class="switch" id="tone"><button class="active" data-tone="clean">Без мата</button><button data-tone="spicy">С матом</button></div></div><div class="setting"><label>Игроков</label><b>до 10</b></div><div class="setting"><label>За верный ответ</label><b style="color:var(--gold)">+100 очков</b></div><button id="create" class="btn primary" style="width:100%;margin-top:20px">🎬 Создать игровую комнату</button><p class="tiny" style="margin:12px 0 0">Телевизор станет главным экраном. Игроки подключатся по QR-коду.</p></div>
@@ -111,7 +133,7 @@ function setHostMessage(t){let el=document.getElementById("hostMessage");if(el)e
 
 window.morozichScene={mood:"wait",talking:false};
 
-let voiceEnabled=false;function speakHost(text){if(!voiceEnabled||!("speechSynthesis" in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="ru-RU";u.rate=.94;u.pitch=.82;u.volume=1;const v=window.speechSynthesis.getVoices().find(x=>/^ru(-|_)/i.test(x.lang));if(v)u.voice=v;u.onstart=()=>{if(window.morozichScene)window.morozichScene.talking=true};u.onend=u.onerror=()=>{if(window.morozichScene)window.morozichScene.talking=false};window.speechSynthesis.speak(u);}function setHostMood(mood,line){const art=document.querySelector(".host-art");if(art)art.className="host-art mood-"+mood;const speech=$("hostSpeech");if(speech&&line){speech.textContent=line;speakHost(line);}if(window.morozichScene){window.morozichScene.mood=mood;}}
+let voiceEnabled=false;function speakHost(text){if(!voiceEnabled||!("speechSynthesis" in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="ru-RU";u.rate=.94;u.pitch=.82;u.volume=1;const v=window.speechSynthesis.getVoices().find(x=>/^ru(-|_)/i.test(x.lang));if(v)u.voice=v;u.onstart=()=>{if(window.morozichScene)window.morozichScene.talking=true;document.querySelector(".host-art")?.classList.add("speaking")};u.onend=u.onerror=()=>{if(window.morozichScene)window.morozichScene.talking=false;document.querySelector(".host-art")?.classList.remove("speaking")};window.speechSynthesis.speak(u);}function setHostMood(mood,line){const art=document.querySelector(".host-art");if(art){art.className="host-art mood-"+mood;if(window.morozichScene?.talking)art.classList.add("speaking");}const speech=$("hostSpeech");if(speech&&line){speech.textContent=line;speakHost(line);}if(window.morozichScene){window.morozichScene.mood=mood;}}
 async function createRoom(){if(!supa){toast("Сначала подключим Supabase — инструкция в README");return}try{room=code();let {data,error}=await supa.from("rooms").insert({code:room,status:"lobby",question_index:-1,tone:mode}).select().single();if(error)throw error;room=data;history.replaceState(null,"",location.pathname+"?host="+room.code);$("roomCode").textContent=room.code;$("qr").src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="+encodeURIComponent(location.origin+location.pathname+"?room="+room.code);screen("host");await subscribeRoom();renderHost();}catch(e){console.error(e);toast("Не удалось создать комнату: "+e.message)}}
 async function subscribeRoom(){if(!supa||!room)return;if(channel)await supa.removeChannel(channel);channel=supa.channel("room-"+room.code).on("postgres_changes",{event:"*",schema:"public",table:"players",filter:"room_id=eq."+room.id},()=>loadPlayers()).on("postgres_changes",{event:"*",schema:"public",table:"rooms",filter:"id=eq."+room.id},payload=>{room=payload.new;renderHost();renderPlayer()}).subscribe();await loadPlayers()}
 async function loadPlayers(){if(!supa||!room)return;let {data,error}=await supa.from("players").select("*").eq("room_id",room.id).order("created_at");if(!error){players=data||[];renderHost();renderPlayer()}}
