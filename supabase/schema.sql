@@ -51,3 +51,10 @@ begin
   end if;
 end
 $;
+
+
+-- SQL privileges are separate from RLS policies; grant the anon role
+-- the table operations used by the browser client.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update on public.rooms to anon, authenticated;
+grant select, insert, update on public.players to anon, authenticated;
