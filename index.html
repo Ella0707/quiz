@@ -100,7 +100,7 @@
  <!-- gloves -->
  <g id="gloves"><circle cx="19" cy="260" r="15" fill="#b92343"/><circle cx="201" cy="260" r="15" fill="#b92343"/></g>
  <path d="M13 253 L25 265 M195 253 L207 265" stroke="#ffcf70" stroke-width="3"/><g transform="translate(30 198) rotate(-17)"><rect x="-5" y="12" width="10" height="49" rx="4" fill="#302b43" stroke="#d4a44b" stroke-width="2"/><rect x="-13" y="-8" width="26" height="28" rx="8" fill="#493b72" stroke="#e4bb63" stroke-width="2"/><ellipse cx="0" cy="-8" rx="13" ry="5" fill="#252235" stroke="#c8c2bd" stroke-width="2"/><path d="M0 -3 v15 M-7 5 h14 M-5 0 l10 10 M5 0 l-10 10" stroke="#fff" stroke-width="1.7"/></g>
-</g></svg></div><div class="host-copy"><div class="eyebrow">ваш ведущий</div><h2>Дед Морозыч</h2><p>Я задам вопросы, посчитаю очки и прокомментирую ваши успехи. <strong>Слабых мест не обещаю щадить!</strong></p><div id="hostSpeech" class="host-speech">Ну что, начинаем? Я уже разогрел бороду!</div><div class="voice-controls"><button id="voiceToggle" class="voice-btn">🔊 Включить голос</button><span class="tiny" id="voiceStatus">Голос браузера · русский</span></div></div></div>
+</g></svg></div><div class="host-copy"><div class="eyebrow">ваш ведущий</div><h2>Дед Морозыч</h2><p>Я задам вопросы, посчитаю очки и прокомментирую ваши успехи. <strong>Слабых мест не обещаю щадить!</strong></p><div id="hostSpeech" class="host-speech">Ну что, начинаем? Я уже разогрел бороду!</div><div class="voice-controls"><button id="voiceToggle" class="voice-btn">🔊 Включить голос</button><span class="tiny" id="voiceStatus">Мужской русский голос · зависит от устройства</span></div></div></div>
 <div class="card"><h2 style="margin:0 0 14px;font-family:Unbounded;font-size:17px">Настройки шоу</h2><div class="setting"><label>Режим ведущего</label><div class="switch" id="tone"><button class="active" data-tone="clean">Без мата</button><button data-tone="spicy">С матом</button></div></div><div class="setting"><label>Игроков</label><b>до 10</b></div><div class="setting"><label>За верный ответ</label><b style="color:var(--gold)">+100 очков</b></div><button id="create" class="btn primary" style="width:100%;margin-top:20px">🎬 Создать игровую комнату</button><p class="tiny" style="margin:12px 0 0">Телевизор станет главным экраном. Игроки подключатся по QR-коду.</p></div>
 </div><div class="center tiny" style="margin-top:20px">Уже есть код комнаты? <button id="showJoin" style="background:none;color:var(--gold);font-weight:800">Подключиться к игре →</button></div>
 </section>
@@ -133,7 +133,27 @@ function setHostMessage(t){let el=document.getElementById("hostMessage");if(el)e
 
 window.morozichScene={mood:"wait",talking:false};
 
-let voiceEnabled=false,lastHostLine="";function speakHost(text){if(!voiceEnabled||!("speechSynthesis" in window)||text===lastHostLine)return;lastHostLine=text;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="ru-RU";u.rate=.94;u.pitch=.82;u.volume=1;const v=window.speechSynthesis.getVoices().find(x=>/^ru(-|_)/i.test(x.lang));if(v)u.voice=v;u.onstart=()=>{if(window.morozichScene)window.morozichScene.talking=true;document.querySelector(".host-art")?.classList.add("speaking")};u.onend=u.onerror=()=>{if(window.morozichScene)window.morozichScene.talking=false;document.querySelector(".host-art")?.classList.remove("speaking")};window.speechSynthesis.speak(u);}function setHostMood(mood,line){const art=document.querySelector(".host-art");if(art){art.className="host-art mood-"+mood;if(window.morozichScene?.talking)art.classList.add("speaking");}const speech=$("hostSpeech");if(speech&&line){speech.textContent=line;speakHost(line);}if(window.morozichScene){window.morozichScene.mood=mood;}}
+let voiceEnabled=false,lastHostLine="",hostVoice=null;
+function chooseHostVoice(){
+ const voices=window.speechSynthesis?.getVoices?.()||[];
+ const ru=voices.filter(v=>/^ru([_-]|$)/i.test(v.lang));
+ const maleHints=/\b(dmitri|dmitry|pavel|pav(e|i)l|yuri|yuriy|alex|andrey|andrei|nikolay|nikolai|ivan|maxim|maksim|male|муж|дмитрий|павел|юрий|андрей|николай|иван|maxim|максим)\b/i;
+ const femaleHints=/\b(female|жен|alena|alyona|elena|irina|anna|marina|milena|светлана|алёна|елена|ирина|анна|марина)\b/i;
+ return ru.find(v=>maleHints.test(v.name))||ru.find(v=>!femaleHints.test(v.name)&&/microsoft|google|natural|premium/i.test(v.name))||ru.find(v=>!femaleHints.test(v.name))||ru[0]||null;
+}
+function speakHost(text){
+ if(!voiceEnabled||!("speechSynthesis" in window)||text===lastHostLine)return;
+ lastHostLine=text;
+ const synth=window.speechSynthesis;
+ synth.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang="ru-RU";u.rate=.87;u.pitch=.76;u.volume=1;
+ hostVoice=chooseHostVoice();if(hostVoice)u.voice=hostVoice;
+ u.onstart=()=>{if(window.morozichScene)window.morozichScene.talking=true;document.querySelector(".host-art")?.classList.add("speaking")};
+ u.onend=u.onerror=()=>{if(window.morozichScene)window.morozichScene.talking=false;document.querySelector(".host-art")?.classList.remove("speaking")};
+ synth.speak(u);
+}
+if("speechSynthesis" in window){window.speechSynthesis.onvoiceschanged=()=>{hostVoice=chooseHostVoice()};hostVoice=chooseHostVoice();}function setHostMood(mood,line){const art=document.querySelector(".host-art");if(art){art.className="host-art mood-"+mood;if(window.morozichScene?.talking)art.classList.add("speaking");}const speech=$("hostSpeech");if(speech&&line){speech.textContent=line;speakHost(line);}if(window.morozichScene){window.morozichScene.mood=mood;}}
 async function createRoom(){if(!supa){toast("Сначала подключим Supabase — инструкция в README");return}try{room=code();let {data,error}=await supa.from("rooms").insert({code:room,status:"lobby",question_index:-1,tone:mode}).select().single();if(error)throw error;room=data;history.replaceState(null,"",location.pathname+"?host="+room.code);$("roomCode").textContent=room.code;$("qr").src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data="+encodeURIComponent(location.origin+location.pathname+"?room="+room.code);screen("host");await subscribeRoom();renderHost();}catch(e){console.error(e);toast("Не удалось создать комнату: "+e.message)}}
 async function subscribeRoom(){if(!supa||!room)return;if(channel)await supa.removeChannel(channel);channel=supa.channel("room-"+room.code).on("postgres_changes",{event:"*",schema:"public",table:"players",filter:"room_id=eq."+room.id},()=>loadPlayers()).on("postgres_changes",{event:"*",schema:"public",table:"rooms",filter:"id=eq."+room.id},payload=>{room=payload.new;renderHost();renderPlayer()}).subscribe();await loadPlayers()}
 async function loadPlayers(){if(!supa||!room)return;let {data,error}=await supa.from("players").select("*").eq("room_id",room.id).order("created_at");if(!error){players=data||[];renderHost();renderPlayer()}}
@@ -148,7 +168,7 @@ async function joinRoom(){if(!supa){toast("Сначала подключим Sup
 async function subscribePlayer(){if(channel)await supa.removeChannel(channel);channel=supa.channel("player-"+room.code).on("postgres_changes",{event:"*",schema:"public",table:"rooms",filter:"id=eq."+room.id},p=>{room=p.new;renderPlayer()}).on("postgres_changes",{event:"*",schema:"public",table:"players",filter:"room_id=eq."+room.id},()=>loadPlayers()).subscribe();await loadPlayers();renderPlayer()}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
-$("voiceToggle").onclick=()=>{voiceEnabled=!voiceEnabled;const b=$("voiceToggle");b.classList.toggle("on",voiceEnabled);b.textContent=voiceEnabled?"🔇 Выключить голос":"🔊 Включить голос";$("voiceStatus").textContent=voiceEnabled?"Дед Морозыч говорит":"Голос браузера · русский";if(voiceEnabled)speakHost("Привет! Я Дед Морозыч. Готовы к новогоднему баттлу?");else{window.speechSynthesis?.cancel();if(window.morozichScene)window.morozichScene.talking=false;}};
+$("voiceToggle").onclick=()=>{voiceEnabled=!voiceEnabled;const b=$("voiceToggle");b.classList.toggle("on",voiceEnabled);b.textContent=voiceEnabled?"🔇 Выключить голос":"🔊 Включить голос";$("voiceStatus").textContent=voiceEnabled?(hostVoice?"Мужской русский голос":"Русский голос устройства"):"Мужской русский голос · зависит от устройства";if(voiceEnabled)speakHost("Привет! Я Дед Морозыч. Готовы к новогоднему баттлу?");else{window.speechSynthesis?.cancel();if(window.morozichScene)window.morozichScene.talking=false;}};
 $("tone").addEventListener("click",e=>{if(e.target.dataset.tone){mode=e.target.dataset.tone;document.querySelectorAll("#tone button").forEach(b=>b.classList.toggle("active",b===e.target))}});
 $("create").onclick=createRoom;$("start").onclick=startGame;$("join").onclick=joinRoom;$("showJoin").onclick=()=>{screen("player");$("joinCode").focus()};$("backHome").onclick=()=>{if(channel)supa?.removeChannel(channel);history.replaceState(null,"",location.pathname);room=null;screen("home")};
 const params=new URLSearchParams(location.search);if(params.has("room")){$("joinCode").value=params.get("room").toUpperCase();screen("player")}else if(params.has("host")){toast("Откройте комнату заново с экрана ведущего")} 
