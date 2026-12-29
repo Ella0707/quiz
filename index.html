@@ -39,7 +39,7 @@
  <linearGradient id="coat" x2="1" y2="1"><stop stop-color="#f34c55"/><stop offset="1" stop-color="#8f1235"/></linearGradient>
  <linearGradient id="goldcoat" x2="0" y2="1"><stop stop-color="#ffe79b"/><stop offset="1" stop-color="#c77b22"/></linearGradient>
  <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#ffd8b5"/><stop offset="1" stop-color="#df9879"/></linearGradient>
- <filter id="shadow"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#160b22" flood-opacity=".35"/></filter>
+ <filter id="shadow"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#160b22" flood-opacity=".42"/></filter><linearGradient id="fur" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dcd8d2"/></linearGradient><radialGradient id="nose"><stop stop-color="#ffb5a0"/><stop offset="1" stop-color="#d9796e"/></radialGradient>
 </defs>
 <g filter="url(#shadow)">
  <!-- coat and shoulders -->
@@ -47,13 +47,13 @@
  <path d="M44 210 Q31 196 23 217 L7 271 Q5 285 20 287 L51 282 68 224Z" fill="url(#coat)" stroke="#8f1739" stroke-width="3"/>
  <path d="M176 210 Q190 196 198 217 L213 271 Q215 285 200 287 L169 282 152 224Z" fill="url(#coat)" stroke="#8f1739" stroke-width="3"/>
  <path d="M9 269 Q24 261 42 275 L42 289 8 289Z M178 275 Q197 261 212 269 L213 289 178 289Z" fill="#fff8eb"/>
- <path d="M47 196 Q110 222 173 196" fill="none" stroke="#fff4e7" stroke-width="13" stroke-linecap="round"/>
+ <path d="M47 196 Q110 222 173 196" fill="none" stroke="url(#fur)" stroke-width="16" stroke-linecap="round"/><path d="M51 201 Q110 224 169 201" fill="none" stroke="#c9b9a9" stroke-width="1.5" stroke-dasharray="2 5"/>
  <path d="M105 198 L105 280" stroke="url(#goldcoat)" stroke-width="5"/>
- <path d="M62 237 L84 228 M136 228 L158 237" stroke="#ffdb72" stroke-width="4" stroke-linecap="round"/>
+ <path d="M62 237 L84 228 M136 228 L158 237" stroke="#ffdb72" stroke-width="4" stroke-linecap="round"/><path d="M54 224 l7 -10 7 10 -7 10Z M159 224 l7 -10 7 10 -7 10Z" fill="none" stroke="#ffcf67" stroke-width="2.5"/><circle cx="110" cy="219" r="5" fill="#ffdb72"/><circle cx="110" cy="238" r="5" fill="#ffdb72"/>
  <rect x="83" y="255" width="54" height="19" rx="6" fill="#342638" stroke="#e8b44e" stroke-width="4"/>
  <!-- neck and face -->
  <path d="M88 157 L132 157 132 184 Q110 202 88 184Z" fill="url(#skin)"/>
- <ellipse cx="110" cy="112" rx="62" ry="69" fill="url(#skin)" stroke="#b66d61" stroke-width="2"/>
+ <ellipse cx="110" cy="112" rx="62" ry="69" fill="url(#skin)" stroke="#b66d61" stroke-width="2"/><ellipse cx="75" cy="133" rx="12" ry="7" fill="#e9877d" opacity=".45"/><ellipse cx="145" cy="133" rx="12" ry="7" fill="#e9877d" opacity=".45"/>
  <!-- ears -->
  <ellipse cx="49" cy="119" rx="12" ry="18" fill="#e9a58b"/><ellipse cx="171" cy="119" rx="12" ry="18" fill="#e9a58b"/>
  <!-- brows and eyes -->
@@ -62,22 +62,22 @@
  <circle cx="86" cy="106" r="4.5" fill="#252036"/><circle cx="140" cy="106" r="4.5" fill="#252036"/>
  <!-- red glasses -->
  <g fill="none" stroke="#b71935" stroke-width="6"><rect x="62" y="91" width="48" height="31" rx="12"/><rect x="116" y="91" width="48" height="31" rx="12"/><path d="M110 101 Q113 96 116 101"/></g>
- <path d="M108 119 Q111 112 117 120 L119 135 Q111 143 103 135Z" fill="#eea17f"/>
+ <ellipse cx="111" cy="126" rx="12" ry="11" fill="url(#nose)"/><ellipse cx="107" cy="122" rx="4" ry="2.5" fill="#ffd4c2" opacity=".8"/>
  <!-- moustache -->
  <path d="M108 143 Q86 126 68 143 Q58 156 78 158 Q97 157 110 148 Q123 157 143 158 Q163 156 152 143 Q134 126 112 143Z" fill="#fffdf7" stroke="#e6e1dc" stroke-width="2"/>
  <!-- beard -->
  <path d="M54 144 Q42 164 58 194 Q70 222 110 243 Q151 222 164 194 Q178 164 166 144 Q151 168 132 174 Q111 185 88 174 Q69 167 54 144Z" fill="#fffdf7" stroke="#e6e1dc" stroke-width="3"/>
- <path d="M72 179 Q85 195 99 188 M148 179 Q135 195 121 188 M89 211 Q109 225 130 211" fill="none" stroke="#e8e4df" stroke-width="4" stroke-linecap="round"/>
+ <path d="M72 179 Q85 195 99 188 M148 179 Q135 195 121 188 M89 211 Q109 225 130 211 M78 194 Q88 207 98 201 M142 194 Q132 207 122 201 M105 222 Q111 230 117 222" fill="none" stroke="#e3dfd9" stroke-width="4" stroke-linecap="round"/><g fill="url(#fur)"><circle cx="61" cy="170" r="9"/><circle cx="72" cy="184" r="8"/><circle cx="88" cy="195" r="8"/><circle cx="159" cy="170" r="9"/><circle cx="148" cy="184" r="8"/><circle cx="132" cy="195" r="8"/></g>
  <!-- smile -->
- <path d="M93 151 Q110 165 128 151" fill="none" stroke="#8e3d48" stroke-width="4" stroke-linecap="round"/>
+ <path d="M94 150 Q110 166 127 150 Q122 173 110 174 Q98 171 94 150Z" fill="#742c3d"/><path d="M100 153 Q110 157 121 153" fill="none" stroke="#fff7ed" stroke-width="4" stroke-linecap="round"/>
  <!-- hat -->
  <path d="M49 75 Q55 15 116 13 Q160 15 174 74 Q145 57 112 59 Q78 57 49 75Z" fill="url(#coat)" stroke="#9e1938" stroke-width="3"/>
  <path d="M48 72 Q108 54 174 72 L177 89 Q111 75 45 90Z" fill="#fffaf0" stroke="#e9e3dc" stroke-width="3"/>
  <circle cx="159" cy="27" r="17" fill="#fffaf0" stroke="#e9e3dc" stroke-width="3"/>
- <path d="M89 25 L96 37 110 31 121 39 135 28" fill="none" stroke="#ffdc72" stroke-width="4" stroke-linecap="round"/>
+ <path d="M89 25 L96 37 110 31 121 39 135 28" fill="none" stroke="#ffdc72" stroke-width="4" stroke-linecap="round"/><path d="M111 24 v19 M102 33 h18 M105 27 l12 12 M117 27 l-12 12" stroke="#ffe8a0" stroke-width="2" stroke-linecap="round"/>
  <!-- gloves -->
  <circle cx="19" cy="260" r="15" fill="#b92343"/><circle cx="201" cy="260" r="15" fill="#b92343"/>
- <path d="M13 253 L25 265 M195 253 L207 265" stroke="#ffcf70" stroke-width="3"/>
+ <path d="M13 253 L25 265 M195 253 L207 265" stroke="#ffcf70" stroke-width="3"/><g transform="translate(30 198) rotate(-17)"><rect x="-5" y="12" width="10" height="49" rx="4" fill="#302b43" stroke="#d4a44b" stroke-width="2"/><rect x="-13" y="-8" width="26" height="28" rx="8" fill="#493b72" stroke="#e4bb63" stroke-width="2"/><ellipse cx="0" cy="-8" rx="13" ry="5" fill="#252235" stroke="#c8c2bd" stroke-width="2"/><path d="M0 -3 v15 M-7 5 h14 M-5 0 l10 10 M5 0 l-10 10" stroke="#fff" stroke-width="1.7"/></g>
 </g></svg></div><div class="host-copy"><div class="eyebrow">ваш ведущий</div><h2>Дед Морозыч</h2><p>Я задам вопросы, посчитаю очки и прокомментирую ваши успехи. <strong>Слабых мест не обещаю щадить!</strong></p><div id="hostSpeech" class="host-speech">Ну что, начинаем? Я уже разогрел бороду!</div><div class="voice-controls"><button id="voiceToggle" class="voice-btn">🔊 Включить голос</button><span class="tiny" id="voiceStatus">Голос браузера · русский</span></div></div></div>
 <div class="card"><h2 style="margin:0 0 14px;font-family:Unbounded;font-size:17px">Настройки шоу</h2><div class="setting"><label>Режим ведущего</label><div class="switch" id="tone"><button class="active" data-tone="clean">Без мата</button><button data-tone="spicy">С матом</button></div></div><div class="setting"><label>Игроков</label><b>до 10</b></div><div class="setting"><label>За верный ответ</label><b style="color:var(--gold)">+100 очков</b></div><button id="create" class="btn primary" style="width:100%;margin-top:20px">🎬 Создать игровую комнату</button><p class="tiny" style="margin:12px 0 0">Телевизор станет главным экраном. Игроки подключатся по QR-коду.</p></div>
 </div><div class="center tiny" style="margin-top:20px">Уже есть код комнаты? <button id="showJoin" style="background:none;color:var(--gold);font-weight:800">Подключиться к игре →</button></div>
