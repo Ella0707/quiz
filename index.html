@@ -199,7 +199,7 @@ function hostPick(key,vars={}){
  const chosen=(fresh.length?fresh:available)[Math.floor(Math.random()*(fresh.length?fresh:available).length)];
  if(!chosen)return "";
  hostRecentLines.push(chosen.text);if(hostRecentLines.length>14)hostRecentLines.shift();
- lastSelectedAudio=(!chosen.template.includes("{name}")&&mode==="clean")?"./audio/"+key+"-"+(chosen.index+1)+".mp3":null;
+ lastSelectedAudio=!chosen.template.includes("{name}")?"./audio/"+mode+"/"+key+"-"+(chosen.index+1)+".mp3":null;
  return chosen.text;
 }
 function buildHostReaction(revealed,qIndex,answered,winners){
@@ -226,7 +226,7 @@ async function joinRoom(){if(!supa){toast("Сначала подключим Sup
 async function subscribePlayer(){if(channel)await supa.removeChannel(channel);channel=supa.channel("player-"+room.code).on("postgres_changes",{event:"*",schema:"public",table:"rooms",filter:"id=eq."+room.id},p=>{room=p.new;renderPlayer()}).on("postgres_changes",{event:"*",schema:"public",table:"players",filter:"room_id=eq."+room.id},()=>loadPlayers()).subscribe();await loadPlayers();renderPlayer()}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
-$("voiceToggle").onclick=()=>{voiceEnabled=!voiceEnabled;const b=$("voiceToggle");b.classList.toggle("on",voiceEnabled);b.textContent=voiceEnabled?"🔇 Выключить голос":"🔊 Включить голос";$("voiceStatus").textContent=voiceEnabled?"Записанный голос Деда Морозыча":"Голос выключен";if(voiceEnabled){lastHostLine="";lastSelectedAudio="./audio/start-2.mp3";speakHost("Добро пожаловать на баттл! Бороду поправил, микрофон включил — начинаем!");}else{hostRequestId++;hostAudio?.pause();window.speechSynthesis?.cancel();if(window.morozichScene)window.morozichScene.talking=false;document.querySelector(".host-art")?.classList.remove("speaking");}};
+$("voiceToggle").onclick=()=>{voiceEnabled=!voiceEnabled;const b=$("voiceToggle");b.classList.toggle("on",voiceEnabled);b.textContent=voiceEnabled?"🔇 Выключить голос":"🔊 Включить голос";$("voiceStatus").textContent=voiceEnabled?"Записанный голос Деда Морозыча":"Голос выключен";if(voiceEnabled){lastHostLine="";lastSelectedAudio="./audio/"+mode+"/start-2.mp3";speakHost("Добро пожаловать на баттл! Бороду поправил, микрофон включил — начинаем!");}else{hostRequestId++;hostAudio?.pause();window.speechSynthesis?.cancel();if(window.morozichScene)window.morozichScene.talking=false;document.querySelector(".host-art")?.classList.remove("speaking");}};
 $("tone").addEventListener("click",e=>{if(e.target.dataset.tone){mode=e.target.dataset.tone;document.querySelectorAll("#tone button").forEach(b=>b.classList.toggle("active",b===e.target))}});
 function exitToHome(){if(channel&&supa){supa.removeChannel(channel);channel=null;}hostRequestId++;clearTimeout(hostSpeechTimer);hostAudio?.pause();window.speechSynthesis?.cancel();if(window.morozichScene)window.morozichScene.talking=false;document.querySelector(".host-art")?.classList.remove("speaking");room=null;player=null;players=[];sessionStorage.removeItem("quizPlayer");history.replaceState(null,"",location.pathname);$("joinForm")?.classList.remove("hidden");$("playerGame")?.classList.add("hidden");$("join").disabled=false;$("join").textContent="Войти в игру";screen("home");}
 $("homeLogo").onclick=exitToHome;$("homeLogo").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();exitToHome();}};
