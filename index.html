@@ -198,6 +198,7 @@ async function speakHost(text){
     hostAudio=new Audio(audioUrl);
     hostAudio.onplay=()=>{if(window.morozichScene)window.morozichScene.talking=true;document.querySelector(".host-art")?.classList.add("speaking")};
     hostAudio.onended=()=>{if(window.morozichScene)window.morozichScene.talking=false;document.querySelector(".host-art")?.classList.remove("speaking")};
+    hostAudio.onerror=()=>{console.warn("Recorded phrase failed to load; using device voice",audioUrl);if(requestId===hostRequestId&&voiceEnabled){queuedHostLine=text;flushHostSpeech();}};
     await hostAudio.play();return;
    }
    queuedHostLine=text;flushHostSpeech();
